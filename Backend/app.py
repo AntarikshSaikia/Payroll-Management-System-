@@ -1,7 +1,9 @@
 from flask import Flask, request, jsonify
+from flask_cors import CORS
 import mysql.connector
 
 app = Flask(__name__)
+CORS(app)   # 🔥 VERY IMPORTANT (fixes Network Error)
 
 # 🔹 DATABASE CONNECTION
 db = mysql.connector.connect(
@@ -11,138 +13,73 @@ db = mysql.connector.connect(
     database="payroll"
 )
 
-cursor = db.cursor()
+cursor = db.cursor(dictionary=True)
 
-# 🔹 HELPER FUNCTIONS
-
-def calculate_salary(base_salary, attendance):
-    if attendance >= 26:
-        return base_salary
-    else:
-        deduction = (26 - attendance) * 200
-        return base_salary - deduction
-
-
-def get_status(attendance):
-    if attendance > 25:
-        return "Excellent"
-    elif attendance >= 20:
-        return "Good"
-    else:
-        return "Poor"
-
-
-# 🔹 ADD EMPLOYEE
-@app.route('/api/employees', methods=['POST'])
-def add_employee():
-    try:
-        data = request.json
-
-        name = data.get("name")
-        position = data.get("position")
-        salary = data.get("salary")
-        attendance = data.get("attendance")
-
-        # 🔥 NEW LOGIC
-        final_salary = calculate_salary(salary, attendance)
-
-        cursor.execute(
-            "INSERT INTO employees (name, position, salary, attendance) VALUES (%s, %s, %s, %s)",
-            (name, position, final_salary, attendance)
-        )
-
-        db.commit()
-
-        return {"message": "Employee added successfully"}
-
-    except Exception as e:
-        return {"error": str(e)}, 500
-
-
-# 🔹 GET ALL EMPLOYEES
+# -----------------------------------
+# ✅ GET ALL EMPLOYEES
+# -----------------------------------
 @app.route('/api/employees', methods=['GET'])
 def get_employees():
-    try:
-        cursor.execute("SELECT * FROM employees")
-        employees = cursor.fetchall()
+    cursor.execute("SELECT * FROM employees")
+    data = cursor.fetchall()
+    return jsonify(data)
 
-        result = []
+# -----------------------------------
+# ✅ ADD EMPLOYEE
+# -----------------------------------
+@app.route('/api/employees', methods=['POST'])
+def add_employee():
+    data = request.json
 
-        for emp in employees:
-            emp_dict = {
-                "id": emp[0],
-                "name": emp[1],
-                "position": emp[2],
-                "salary": emp[3],
-                "attendance": emp[4],
-                "status": get_status(emp[4])  # 🔥 NEW FIELD
-            }
-            result.append(emp_dict)
+    name = data.get("name")
+    position = data.get("position")
+    salary = data.get("salary")
+    attendance = data.get("attendance")
 
-        return jsonify(result)
+    cursor.execute(
+        "INSERT INTO employees (name, position, salary, attendance) VALUES (%s, %s, %s, %s)",
+        (name, position, salary, attendance)
+    )
+    db.commit()
 
-    except Exception as e:
-        return {"error": str(e)}, 500
+    return {"message": "Employee added successfully"}
 
-
-# 🔹 DELETE EMPLOYEE
+# -----------------------------------
+# ✅ DELETE EMPLOYEE
+# -----------------------------------
 @app.route('/api/employees/<int:id>', methods=['DELETE'])
 def delete_employee(id):
     try:
-        cursor.execute("DELETE FROM employees WHERE id=%s", (id,))
+        cursor.execute("DELETE FROM employees WHERE id = %s", (id,))
         db.commit()
         return {"message": "Employee deleted successfully"}
-
     except Exception as e:
         return {"error": str(e)}, 500
 
+# -----------------------------------
+# ✅ AI AGENT (OPTIONAL)
+# -----------------------------------
+@app.route('/api/agent', methods=['GET'])
+def run_agent():
+    logs = []
 
-# 🔹 SEARCH EMPLOYEE
-@app.route('/api/search', methods=['GET'])
-def search_employee():
-    try:
-        name = request.args.get('name')
+    cursor.execute("SELECT * FROM employees")
+    employees = cursor.fetchall()
 
-        cursor.execute(
-            "SELECT * FROM employees WHERE name LIKE %s",
-            (f"%{name}%",)
-        )
+    for emp in employees:
+        if emp['salary'] and emp['salary'] > 40000:
+            new_salary = int(emp['salary']) - 500
+            cursor.execute(
+                "UPDATE employees SET salary = %s WHERE id = %s",
+                (new_salary, emp['id'])
+            )
+            logs.append(f"{emp['name']} salary reduced")
 
-        data = cursor.fetchall()
+    db.commit()
+    return jsonify(logs)
 
-        result = []
-        for emp in data:
-            result.append({
-                "id": emp[0],
-                "name": emp[1],
-                "position": emp[2],
-                "salary": emp[3],
-                "attendance": emp[4],
-                "status": get_status(emp[4])
-            })
-
-        return jsonify(result)
-
-    except Exception as e:
-        return {"error": str(e)}, 500
-
-
-# 🔹 STATS API
-@app.route('/api/stats', methods=['GET'])
-def stats():
-    try:
-        cursor.execute("SELECT COUNT(*), AVG(salary) FROM employees")
-        result = cursor.fetchone()
-
-        return {
-            "total_employees": result[0],
-            "average_salary": float(result[1]) if result[1] else 0
-        }
-
-    except Exception as e:
-        return {"error": str(e)}, 500
-
-
-# 🔹 RUN SERVER
+# -----------------------------------
+# RUN SERVER
+# -----------------------------------
 if __name__ == '__main__':
     app.run(debug=True)
