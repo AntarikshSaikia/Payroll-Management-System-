@@ -1,164 +1,561 @@
-import { useEffect, useState } from "react";
+import React, {
+  useEffect,
+  useState
+} from "react";
+
 import axios from "axios";
-import { Link, useNavigate, useLocation } from "react-router-dom";
+
+import Layout from "../components/Layout";
+
+import {
+
+  Eye,
+
+  Pencil,
+
+  Trash2,
+
+  Search,
+
+  ArrowUpDown
+
+} from "lucide-react";
 
 function Employees() {
 
-  const [employees, setEmployees] = useState([]);
-  const navigate = useNavigate();
-  const location = useLocation();
+  const [employees, setEmployees] =
+    useState([]);
 
-  const role = localStorage.getItem("user");
+  const [searchTerm, setSearchTerm] =
+    useState("");
+
+  const [sortField, setSortField] =
+    useState("");
+
+  const [sortOrder, setSortOrder] =
+    useState("asc");
 
   useEffect(() => {
-    if (!role) {
-      navigate("/");
-    } else {
-      loadEmployees();
+
+    fetchEmployees();
+
+  }, []);
+
+  const fetchEmployees = async () => {
+
+    try {
+
+      const response = await axios.get(
+        "http://127.0.0.1:5000/api/employees"
+      );
+
+      setEmployees(response.data);
+
+    } catch (error) {
+
+      console.log(error);
+
     }
-  }, [role, navigate]);
 
-  const loadEmployees = () => {
-    axios.get("http://127.0.0.1:5000/api/employees")
-      .then(res => setEmployees(res.data || []));
   };
 
-  const handleLogout = () => {
-    localStorage.removeItem("user");
-    navigate("/");
-  };
-
-  // 🔥 DELETE WITH CONFIRMATION
   const deleteEmployee = async (id) => {
 
-    const confirmDelete = window.confirm("Are you sure you want to delete this employee?");
+    const confirmDelete =
+      window.confirm(
+        "Delete Employee?"
+      );
 
     if (!confirmDelete) return;
 
     try {
-      await axios.delete(`http://127.0.0.1:5000/api/employees/${id}`);
 
-      alert("Employee deleted successfully");
+      await axios.delete(
 
-      loadEmployees(); // refresh table
+        `http://127.0.0.1:5000/api/employees/${id}`
 
-    } catch {
-      alert("Error deleting employee");
+      );
+
+      fetchEmployees();
+
+    } catch (error) {
+
+      console.log(error);
+
     }
+
   };
 
+  const handleSort = (field) => {
+
+    const order =
+
+      sortField === field
+      && sortOrder === "asc"
+
+      ?
+
+      "desc"
+
+      :
+
+      "asc";
+
+    setSortField(field);
+
+    setSortOrder(order);
+
+  };
+
+  const filteredEmployees =
+    employees
+
+      .filter((emp) =>
+
+        emp.name
+          ?.toLowerCase()
+          .includes(
+            searchTerm.toLowerCase()
+          )
+
+      )
+
+      .sort((a, b) => {
+
+        if (!sortField) return 0;
+
+        let valA = a[sortField];
+
+        let valB = b[sortField];
+
+        if (
+          typeof valA === "string"
+        ) {
+
+          valA = valA.toLowerCase();
+
+          valB = valB.toLowerCase();
+
+        }
+
+        if (sortOrder === "asc") {
+
+          return valA > valB ? 1 : -1;
+
+        } else {
+
+          return valA < valB ? 1 : -1;
+
+        }
+
+      });
+
   return (
-    <div className="d-flex">
 
-      {/* SIDEBAR */}
-      <div 
-        className="bg-dark text-white p-3"
-        style={{
-          width: "230px",
-          height: "100vh",
-          position: "fixed",
-          left: 0,
-          top: 0
-        }}
-      >
-        <h4 className="mb-4">Payroll Management System</h4>
+    <Layout>
 
-        <ul className="nav flex-column">
+      {/* PAGE TITLE */}
 
-          <li>
-            <Link to="/dashboard"
-              className={`nav-link ${location.pathname === "/dashboard" ? "text-warning fw-bold" : "text-white"}`}>
-              Dashboard
-            </Link>
-          </li>
+<div className="mb-4">
 
-          {(role === "admin" || role === "hr") && (
-            <li>
-              <Link to="/add"
-                className={`nav-link ${location.pathname === "/add" ? "text-warning fw-bold" : "text-white"}`}>
-                Add Employee
-              </Link>
-            </li>
-          )}
+  <h1
+    style={{
 
-          {(role === "admin" || role === "hr") && (
-            <li>
-              <Link to="/employees"
-                className={`nav-link ${location.pathname === "/employees" ? "text-warning fw-bold" : "text-white"}`}>
-                View Employees
-              </Link>
-            </li>
-          )}
+      fontSize: "40px",
 
-          {(role === "admin" || role === "finance") && (
-            <li>
-              <Link to="/ai"
-                className={`nav-link ${location.pathname === "/ai" ? "text-warning fw-bold" : "text-white"}`}>
-                Agentic AI
-              </Link>
-            </li>
-          )}
+      fontWeight: "600",
 
-        </ul>
-      </div>
+      color: "#111827",
 
-      {/* MAIN */}
-      <div className="w-100" style={{ marginLeft: "230px" }}>
+      marginBottom: "6px"
 
-        {/* TOPBAR */}
-        <div className="bg-light p-3 shadow-sm d-flex justify-content-between">
-          <h4>Employees</h4>
-          <button className="btn btn-danger" onClick={handleLogout}>Logout</button>
+    }}
+  >
+
+    Employees
+
+  </h1>
+
+  <p
+    style={{
+
+      color: "#64748b",
+
+      fontSize: "16px",
+
+      margin: 0
+
+    }}
+  >
+
+    Manage employee records and information
+
+  </p>
+
+</div>
+
+      {/* SEARCH */}
+
+      <div className="card p-3 mb-4">
+
+        <div
+          style={{
+            position: "relative"
+          }}
+        >
+
+          <Search
+            size={18}
+            style={{
+              position: "absolute",
+
+              top: "14px",
+
+              left: "14px",
+
+              color: "#64748b"
+            }}
+          />
+
+          <input
+            type="text"
+            className="form-control ps-5"
+            placeholder="Search employee..."
+            value={searchTerm}
+            onChange={(e) =>
+              setSearchTerm(
+                e.target.value
+              )
+            }
+          />
+
         </div>
 
-        {/* TABLE */}
-        <div className="p-4">
+      </div>
 
-          <div className="card p-4 shadow">
+      {/* TABLE */}
 
-            {employees.length === 0 ? (
-              <p>No employees found</p>
-            ) : (
-              <table className="table table-bordered">
-                <thead>
-                  <tr>
-                    <th>Name</th>
-                    <th>Position</th>
-                    <th>Salary</th>
-                    <th>Attendance</th>
-                    <th>Action</th>
-                  </tr>
-                </thead>
+      <div className="card p-4">
 
-                <tbody>
-                  {employees.map(emp => (
-                    <tr key={emp.id}>
-                      <td>{emp.name}</td>
-                      <td>{emp.position}</td>
-                      <td>₹ {emp.salary}</td>
-                      <td>{emp.attendance}</td>
-                      <td>
-                        <button 
-                          className="btn btn-danger btn-sm"
-                          onClick={() => deleteEmployee(emp.id)}
+        <div className="table-responsive">
+
+          <table className="table align-middle">
+
+            <thead>
+
+              <tr>
+
+                <th
+                  onClick={() =>
+                    handleSort(
+                      "employee_id"
+                    )
+                  }
+                  style={{
+                    cursor: "pointer"
+                  }}
+                >
+
+                  ID
+
+                  <ArrowUpDown
+                    size={14}
+                    style={{
+                      marginLeft: "6px"
+                    }}
+                  />
+
+                </th>
+
+                <th
+                  onClick={() =>
+                    handleSort("name")
+                  }
+                  style={{
+                    cursor: "pointer"
+                  }}
+                >
+
+                  Name
+
+                  <ArrowUpDown
+                    size={14}
+                    style={{
+                      marginLeft: "6px"
+                    }}
+                  />
+
+                </th>
+
+                <th
+                  onClick={() =>
+                    handleSort(
+                      "department"
+                    )
+                  }
+                  style={{
+                    cursor: "pointer"
+                  }}
+                >
+
+                  Department
+
+                  <ArrowUpDown
+                    size={14}
+                    style={{
+                      marginLeft: "6px"
+                    }}
+                  />
+
+                </th>
+
+                <th
+                  onClick={() =>
+                    handleSort(
+                      "position"
+                    )
+                  }
+                  style={{
+                    cursor: "pointer"
+                  }}
+                >
+
+                  Designation
+
+                  <ArrowUpDown
+                    size={14}
+                    style={{
+                      marginLeft: "6px"
+                    }}
+                  />
+
+                </th>
+
+                <th
+                  onClick={() =>
+                    handleSort(
+                      "attendance"
+                    )
+                  }
+                  style={{
+                    cursor: "pointer"
+                  }}
+                >
+
+                  Attendance
+
+                  <ArrowUpDown
+                    size={14}
+                    style={{
+                      marginLeft: "6px"
+                    }}
+                  />
+
+                </th>
+
+                <th
+                  onClick={() =>
+                    handleSort(
+                      "final_salary"
+                    )
+                  }
+                  style={{
+                    cursor: "pointer"
+                  }}
+                >
+
+                  Final Salary
+
+                  <ArrowUpDown
+                    size={14}
+                    style={{
+                      marginLeft: "6px"
+                    }}
+                  />
+
+                </th>
+
+                <th>
+
+                  Status
+
+                </th>
+
+                <th>
+
+                  Actions
+
+                </th>
+
+              </tr>
+
+            </thead>
+
+            <tbody>
+
+              {
+
+                filteredEmployees.map((emp) => (
+
+                  <tr key={emp.id}>
+
+                    <td>
+
+                      {emp.employee_id}
+
+                    </td>
+
+                    <td>
+
+                      <strong>
+
+                        {emp.name}
+
+                      </strong>
+
+                    </td>
+
+                    <td>
+
+                      {emp.department}
+
+                    </td>
+
+                    <td>
+
+                      {emp.position}
+
+                    </td>
+
+                    <td>
+
+                      {emp.attendance}%
+
+                    </td>
+
+                    <td>
+
+                      ₹ {emp.final_salary}
+
+                    </td>
+
+                    <td>
+
+                      {
+
+                        emp.salary_paid
+
+                        ?
+
+                        <span
+                          className="badge"
+                          style={{
+                            background:
+                              "#dcfce7",
+
+                            color:
+                              "#166534"
+                          }}
                         >
-                          Delete
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            )}
 
-          </div>
+                          Paid
+
+                        </span>
+
+                        :
+
+                        <span
+                          className="badge"
+                          style={{
+                            background:
+                              "#fef3c7",
+
+                            color:
+                              "#92400e"
+                          }}
+                        >
+
+                          Pending
+
+                        </span>
+
+                      }
+
+                    </td>
+
+                    <td>
+
+                      <div
+                        style={{
+                          display: "flex",
+
+                          gap: "10px"
+                        }}
+                      >
+
+                        {/* VIEW */}
+
+                        <button
+                          className="btn btn-primary btn-sm"
+                          onClick={() =>
+                            window.location.href =
+                              `/employee/${emp.id}`
+                          }
+                        >
+
+                          <Eye size={16} />
+
+                        </button>
+
+                        {/* EDIT */}
+
+                        <button
+                          className="btn btn-warning btn-sm"
+                          onClick={() =>
+                            window.location.href =
+                              `/edit/${emp.id}`
+                          }
+                        >
+
+                          <Pencil size={16} />
+
+                        </button>
+
+                        {/* DELETE */}
+
+                        <button
+                          className="btn btn-danger btn-sm"
+                          onClick={() =>
+                            deleteEmployee(emp.id)
+                          }
+                        >
+
+                          <Trash2 size={16} />
+
+                        </button>
+
+                      </div>
+
+                    </td>
+
+                  </tr>
+
+                ))
+
+              }
+
+            </tbody>
+
+          </table>
 
         </div>
 
       </div>
 
-    </div>
+    </Layout>
+
   );
+
 }
 
 export default Employees;

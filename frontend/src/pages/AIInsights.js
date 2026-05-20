@@ -1,105 +1,162 @@
-import { useState, useEffect } from "react";
-import axios from "axios";
-import { Link, useNavigate, useLocation } from "react-router-dom";
+import React from "react";
+
+import Layout from "../components/Layout";
+
+import {
+
+  Activity,
+
+  TriangleAlert
+
+} from "lucide-react";
 
 function AIInsights() {
 
-  const [logs, setLogs] = useState([]);
-  const navigate = useNavigate();
-  const location = useLocation();
+  const employees = [
 
-  const role = localStorage.getItem("user");
+    {
+      id: "TU003",
+      name: "Dr. Priya Singh",
+      department: "Mechanical",
+      attendance: "42%"
+    },
 
-  useEffect(() => {
-    if (!role) {
-      navigate("/");
+    {
+      id: "TU008",
+      name: "Dr. Amit Roy",
+      department: "Civil",
+      attendance: "51%"
+    },
+
+    {
+      id: "TU014",
+      name: "Dr. Neha Sharma",
+      department: "ECE",
+      attendance: "58%"
     }
-  }, [role, navigate]);
 
-  const handleLogout = () => {
-    localStorage.removeItem("user");
-    navigate("/");
-  };
-
-  const runAgent = async () => {
-    try {
-      const res = await axios.get("http://127.0.0.1:5000/api/agent");
-      setLogs(res.data || []);
-    } catch {
-      setLogs(["Error running AI"]);
-    }
-  };
+  ];
 
   return (
-    <div className="d-flex">
 
-      <div className="bg-dark text-white p-3" style={{
-    width: "230px",
-    height: "100vh",
-    position: "fixed",
-    left: 0,
-    top: 0
-  }}
->
-        <h4 className="mb-4">Payroll Management System</h4>
+    <Layout>
 
-        <ul className="nav flex-column">
+      {/* PAGE HEADER */}
 
-          <li>
-            <Link to="/dashboard"
-              className={`nav-link ${location.pathname === "/dashboard" ? "text-warning fw-bold" : "text-white"}`}>
-              Dashboard
-            </Link>
-          </li>
+ <div className="mb-4">
 
-          {(role === "admin" || role === "hr") && (
-            <li>
-              <Link to="/add" className="nav-link text-white">Add Employee</Link>
-            </li>
-          )}
+  <h1
+    style={{
 
-          {(role === "admin" || role === "hr") && (
-            <li>
-              <Link to="/employees" className="nav-link text-white">View Employees</Link>
-            </li>
-          )}
+      fontSize: "38px",
 
-          {(role === "admin" || role === "finance") && (
-            <li>
-              <Link to="/ai"
-                className={`nav-link ${location.pathname === "/ai" ? "text-warning fw-bold" : "text-white"}`}>
-                Agentic AI
-              </Link>
-            </li>
-          )}
+      fontWeight: "600",
 
-        </ul>
-      </div>
+      color: "#111827",
 
-      <div className="w-100" style={{ marginLeft: "230px" }}>
+      marginBottom: "6px"
 
-        <div className="bg-light p-3 shadow-sm d-flex justify-content-between">
-          <h4>AI Insights </h4>
-          <button className="btn btn-danger" onClick={handleLogout}>Logout</button>
-        </div>
+    }}
+  >
 
-        <div className="p-4">
+    AI Insights
 
-          <button className="btn btn-warning mb-4" onClick={runAgent}>
-            ⚡ Run AI Agent
-          </button>
+  </h1>
 
-          <div className="card p-4 shadow">
+  <p
+    style={{
 
-            {logs.length === 0 ? (
-              <p>No AI actions yet</p>
-            ) : (
-              logs.map((log, i) => (
-                <div key={i} className="alert alert-warning">
-                   {log}
-                </div>
-              ))
-            )}
+      color: "#64748b",
+
+      fontSize: "16px",
+
+      margin: 0
+
+    }}
+  >
+
+    AI powered attendance and payroll insights
+
+  </p>
+
+</div>
+
+      {/* ATTENDANCE CARD */}
+
+      <div className="row mb-4">
+
+        <div className="col-md-4">
+
+          <div
+            className="card p-4"
+            style={{
+              borderTop:
+                "4px solid #6366f1"
+            }}
+          >
+
+            <div
+              className="d-flex justify-content-between align-items-center"
+            >
+
+              <div>
+
+                <p
+                  style={{
+                    marginBottom: "10px"
+                  }}
+                >
+
+                  Attendance Alerts
+
+                </p>
+
+                <h1>
+
+                  {employees.length}
+
+                </h1>
+
+                <small
+                  style={{
+                    color: "#64748b"
+                  }}
+                >
+
+                  Employees below threshold
+
+                </small>
+
+              </div>
+
+              <div
+                style={{
+                  width: "60px",
+
+                  height: "60px",
+
+                  borderRadius: "18px",
+
+                  background:
+                    "#6366f115",
+
+                  display: "flex",
+
+                  justifyContent:
+                    "center",
+
+                  alignItems: "center"
+                }}
+              >
+
+                <Activity
+                  size={28}
+                  color="#6366f1"
+                />
+
+              </div>
+
+            </div>
 
           </div>
 
@@ -107,8 +164,126 @@ function AIInsights() {
 
       </div>
 
-    </div>
+      {/* EMPLOYEE TABLE */}
+
+      <div className="card p-4">
+
+        <div
+          className="d-flex align-items-center gap-2 mb-4"
+        >
+
+          <TriangleAlert
+            size={22}
+            color="#ef4444"
+          />
+
+          <h3
+            style={{
+              margin: 0
+            }}
+          >
+
+            Employees Requiring Attention
+
+          </h3>
+
+        </div>
+
+        <div className="table-responsive">
+
+          <table className="table align-middle">
+
+            <thead>
+
+              <tr>
+
+                <th>ID</th>
+
+                <th>Name</th>
+
+                <th>Department</th>
+
+                <th>Attendance</th>
+
+                <th>Status</th>
+
+              </tr>
+
+            </thead>
+
+            <tbody>
+
+              {
+
+                employees.map((emp) => (
+
+                  <tr key={emp.id}>
+
+                    <td>
+
+                      {emp.id}
+
+                    </td>
+
+                    <td>
+
+                      <strong>
+
+                        {emp.name}
+
+                      </strong>
+
+                    </td>
+
+                    <td>
+
+                      {emp.department}
+
+                    </td>
+
+                    <td>
+
+                      {emp.attendance}
+
+                    </td>
+
+                    <td>
+
+                      <span
+                        className="badge"
+                        style={{
+                          background:
+                            "#fee2e2",
+
+                          color:
+                            "#b91c1c"
+                        }}
+                      >
+
+                        Low Attendance
+
+                      </span>
+
+                    </td>
+
+                  </tr>
+
+                ))
+
+              }
+
+            </tbody>
+
+          </table>
+
+        </div>
+
+      </div>
+
+    </Layout>
+
   );
+
 }
 
 export default AIInsights;

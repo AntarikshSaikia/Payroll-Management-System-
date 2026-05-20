@@ -1,191 +1,230 @@
-import { useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import axios from "axios";
-import { Link, useNavigate, useLocation } from "react-router-dom";
-
-import {
-  Chart as ChartJS,
-  BarElement,
-  CategoryScale,
-  LinearScale,
-  Tooltip,
-  Legend
-} from "chart.js";
-import { Bar } from "react-chartjs-2";
-
-ChartJS.register(BarElement, CategoryScale, LinearScale, Tooltip, Legend);
+import Layout from "../components/Layout";
+import { Users, Building2, IndianRupee, Clock3, Eye, EyeOff } from "lucide-react";
 
 function Dashboard() {
-  const [employees, setEmployees] = useState([]);
-  const navigate = useNavigate();
-  const location = useLocation();
 
-  const role = localStorage.getItem("user");
+  const [employees, setEmployees] = useState([]);
+  const [showTopPayroll, setShowTopPayroll] = useState(false);
+  const [showSummaryPayroll, setShowSummaryPayroll] = useState(false);
 
   useEffect(() => {
-    if (!role) {
-      navigate("/");
-    } else {
-      axios
-        .get("http://127.0.0.1:5000/api/employees")
-        .then((res) => setEmployees(res.data || []))
-        .catch(() => setEmployees([]));
-    }
-  }, [role, navigate]);
+    fetchEmployees();
+  }, []);
 
-  const handleLogout = () => {
-    localStorage.removeItem("user");
-    navigate("/");
+  const fetchEmployees = async () => {
+    try {
+      const res = await axios.get("http://localhost:5000/api/employees");
+      setEmployees(res.data);
+    } catch (error) {
+      console.log(error);
+    }
   };
 
   const totalEmployees = employees.length;
-  const totalSalary = employees.reduce(
-    (sum, e) => sum + (Number(e.salary) || 0),
+
+  const totalDepartments = new Set(employees.map((e) => e.department)).size;
+
+  const totalPayroll = employees.reduce(
+    (sum, e) => sum + Number(e.final_salary || 0),
     0
   );
 
-  // 📊 Chart data
-  const chartData = {
-    labels: employees.map((e) => e.name),
-    datasets: [
-      {
-        label: "Salary",
-        data: employees.map((e) => Number(e.salary) || 0)
-      }
-    ]
+  const paidSalaries = employees.filter((e) => e.salary_paid === 1).length;
+
+  const pendingSalaries = employees.filter((e) => e.salary_paid === 0).length;
+
+  const iconBox = (bg) => ({
+    width: "56px",
+    height: "56px",
+    borderRadius: "16px",
+    background: bg,
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    flexShrink: 0,
+  });
+
+  const cardStyle = {
+    border: "none",
+    borderRadius: "20px",
+    boxShadow: "0 2px 16px rgba(15,23,42,0.08)",
+    padding: "24px",
+    height: "100%",
   };
 
-  const chartOptions = {
-    responsive: true,
-    plugins: {
-      legend: { display: true }
-    }
+  const sectionCard = {
+    border: "none",
+    borderRadius: "20px",
+    boxShadow: "0 2px 16px rgba(15,23,42,0.08)",
+  };
+
+  const innerBox = {
+    border: "1px solid #f1f5f9",
+    borderRadius: "16px",
+    padding: "24px",
+  };
+
+  const labelText = {
+    color: "#64748b",
+    fontSize: "15px",
+    fontWeight: "500",
+    marginBottom: "10px",
+    margin: 0,
+  };
+
+  const rowBetween = {
+    display: "flex",
+    justifyContent: "space-between",
+    alignItems: "flex-start",
+  };
+
+  const eyeWrap = {
+    cursor: "pointer",
+    color: "#94a3b8",
+    display: "flex",
+    alignItems: "center",
   };
 
   return (
-    <div className="d-flex">
-      {/* SIDEBAR */}
-      <div
-        className="bg-dark text-white p-3"
-        style={{
-          width: "230px",
-          height: "100vh",
-          position: "fixed",
-          left: 0,
-          top: 0
-        }}
-      >
-        <h4 className="mb-4">Payroll Management System</h4>
+    <Layout>
+      <div style={{ width: "100%", boxSizing: "border-box" }}>
 
-        <ul className="nav flex-column">
-          <li>
-            <Link
-              to="/dashboard"
-              className={`nav-link ${
-                location.pathname === "/dashboard"
-                  ? "text-warning fw-bold"
-                  : "text-white"
-              }`}
-            >
-              Dashboard
-            </Link>
-          </li>
-
-          {(role === "admin" || role === "hr") && (
-            <li>
-              <Link
-                to="/add"
-                className={`nav-link ${
-                  location.pathname === "/add"
-                    ? "text-warning fw-bold"
-                    : "text-white"
-                }`}
-              >
-                Add Employee
-              </Link>
-            </li>
-          )}
-
-          {(role === "admin" || role === "hr") && (
-            <li>
-              <Link
-                to="/employees"
-                className={`nav-link ${
-                  location.pathname === "/employees"
-                    ? "text-warning fw-bold"
-                    : "text-white"
-                }`}
-              >
-                View Employees
-              </Link>
-            </li>
-          )}
-
-          {(role === "admin" || role === "finance") && (
-            <li>
-              <Link
-                to="/ai"
-                className={`nav-link ${
-                  location.pathname === "/ai"
-                    ? "text-warning fw-bold"
-                    : "text-white"
-                }`}
-              >
-                Agentic AI
-              </Link>
-            </li>
-          )}
-        </ul>
-      </div>
-
-      {/* MAIN */}
-      <div className="w-100" style={{ marginLeft: "230px" }}>
-        {/* TOPBAR */}
-        <div className="bg-light p-3 shadow-sm d-flex justify-content-between">
-          <h4>Dashboard ({role})</h4>
-          <button className="btn btn-danger" onClick={handleLogout}>
-            Logout
-          </button>
+        <div className="mb-4">
+          <h1 style={{ fontSize: "40px", fontWeight: "600", color: "#111827", marginBottom: "4px" }}>
+            Dashboard
+          </h1>
+          <p style={{ color: "#64748b", fontSize: "16px", margin: 0 }}>
+            Payroll overview and employee insights
+          </p>
         </div>
 
-        {/* CONTENT */}
-        <div className="p-4">
-          <h5>Welcome {role} 👋</h5>
+        <div className="row g-4 mb-4">
 
-          <div className="row mt-4">
-            <div className="col-md-4">
-              <div className="card p-4 bg-primary text-white shadow">
-                <h6>Total Employees</h6>
-                <h2>{totalEmployees}</h2>
-              </div>
-            </div>
-
-            <div className="col-md-4">
-              <div className="card p-4 bg-success text-white shadow">
-                <h6>Total Salary</h6>
-                <h2>₹ {totalSalary}</h2>
-              </div>
-            </div>
-
-            <div className="col-md-4">
-              <div className="card p-4 bg-warning text-dark shadow">
-                <h6>System Health</h6>
-                <h2 className="fw-bold">All Services Running</h2>
+          <div className="col-md-3">
+            <div className="card" style={cardStyle}>
+              <div style={rowBetween}>
+                <div>
+                  <p style={{ ...labelText, marginBottom: "12px" }}>Employees</p>
+                  <h2 style={{ fontSize: "48px", fontWeight: "700", color: "#111827", margin: 0, lineHeight: 1 }}>
+                    {totalEmployees}
+                  </h2>
+                </div>
+                <div style={iconBox("#eef2ff")}>
+                  <Users size={26} color="#6366f1" />
+                </div>
               </div>
             </div>
           </div>
 
-          {/* 📊 CHART SECTION */}
-          <div className="card p-4 mt-4 shadow">
-            <h5 className="mb-3">Salary Distribution</h5>
-            {employees.length === 0 ? (
-              <p>No data to display</p>
-            ) : (
-              <Bar data={chartData} options={chartOptions} />
-            )}
+          <div className="col-md-3">
+            <div className="card" style={cardStyle}>
+              <div style={rowBetween}>
+                <div>
+                  <p style={{ ...labelText, marginBottom: "12px" }}>Departments</p>
+                  <h2 style={{ fontSize: "48px", fontWeight: "700", color: "#111827", margin: 0, lineHeight: 1 }}>
+                    {totalDepartments}
+                  </h2>
+                </div>
+                <div style={iconBox("#e0f2fe")}>
+                  <Building2 size={26} color="#0ea5e9" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="col-md-3">
+            <div className="card" style={cardStyle}>
+              <div style={rowBetween}>
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <p style={{ ...labelText, marginBottom: "12px" }}>Monthly Payroll</p>
+                  <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+                    <h2 style={{ fontSize: "26px", fontWeight: "700", color: "#111827", margin: 0, lineHeight: 1 }}>
+                      {showTopPayroll ? "Rs." + totalPayroll.toLocaleString() : "••••••"}
+                    </h2>
+                    <div onClick={() => setShowTopPayroll(!showTopPayroll)} style={eyeWrap}>
+                      {showTopPayroll ? <EyeOff size={18} /> : <Eye size={18} />}
+                    </div>
+                  </div>
+                </div>
+                <div style={iconBox("#dcfce7")}>
+                  <IndianRupee size={26} color="#10b981" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="col-md-3">
+            <div className="card" style={cardStyle}>
+              <div style={rowBetween}>
+                <div>
+                  <p style={{ ...labelText, marginBottom: "12px" }}>Pending Salaries</p>
+                  <h2 style={{ fontSize: "48px", fontWeight: "700", color: "#f59e0b", margin: 0, lineHeight: 1 }}>
+                    {pendingSalaries}
+                  </h2>
+                </div>
+                <div style={iconBox("#fef3c7")}>
+                  <Clock3 size={26} color="#f59e0b" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <div className="card p-4 mb-4" style={sectionCard}>
+          <h5 style={{ fontWeight: "600", color: "#111827", marginBottom: "20px", fontSize: "18px" }}>
+            Payroll Summary
+          </h5>
+          <div className="row g-4">
+
+            <div className="col-md-4">
+              <div style={innerBox}>
+                <p style={{ color: "#64748b", fontSize: "15px", fontWeight: "500", marginBottom: "14px" }}>
+                  Total Payroll
+                </p>
+                <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+                  <h3 style={{ fontWeight: "700", color: "#111827", margin: 0, fontSize: "26px" }}>
+                    {showSummaryPayroll ? "Rs." + totalPayroll.toLocaleString() : "••••••••"}
+                  </h3>
+                  <div onClick={() => setShowSummaryPayroll(!showSummaryPayroll)} style={eyeWrap}>
+                    {showSummaryPayroll ? <EyeOff size={18} /> : <Eye size={18} />}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="col-md-4">
+              <div style={innerBox}>
+                <p style={{ color: "#64748b", fontSize: "15px", fontWeight: "500", marginBottom: "14px" }}>
+                  Total Employees
+                </p>
+                <h3 style={{ fontWeight: "700", color: "#111827", margin: 0, fontSize: "36px" }}>
+                  {totalEmployees}
+                </h3>
+              </div>
+            </div>
+
+            <div className="col-md-4">
+              <div style={innerBox}>
+                <p style={{ color: "#64748b", fontSize: "15px", fontWeight: "500", marginBottom: "14px" }}>
+                  Paid This Month
+                </p>
+                <h3 style={{ fontWeight: "700", color: "#16a34a", margin: 0, fontSize: "36px" }}>
+                  {paidSalaries}
+                  <span style={{ fontSize: "18px", color: "#64748b", fontWeight: "500" }}>
+                    {" / "}{totalEmployees}
+                  </span>
+                </h3>
+              </div>
+            </div>
+
           </div>
         </div>
+
       </div>
-    </div>
+    </Layout>
   );
 }
 

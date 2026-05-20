@@ -1,168 +1,777 @@
-import { useState, useEffect } from "react";
+import React, {
+  useState
+} from "react";
+
 import axios from "axios";
-import { Link, useNavigate, useLocation } from "react-router-dom";
 
-function AddEmployee() {
+import Layout from "../components/Layout";
 
-  const navigate = useNavigate();
-  const location = useLocation();
+function AddFaculty() {
 
-  const role = localStorage.getItem("user");
+  const [formData,
+    setFormData] =
+    useState({
 
-  const [form, setForm] = useState({
-    name: "",
-    position: "",
-    salary: "",
-    attendance: ""
-  });
+      employee_id: "",
+      name: "",
+      department: "",
+      position: "",
 
-  useEffect(() => {
-    if (!role) {
-      navigate("/");
-    }
-  }, [role, navigate]);
+      basic_salary: "",
+      da: "",
+      hra: "",
+      gsli: "",
+      increment_amt: "",
+      deduction: "",
+      house_loan: "",
+      gpf_deduction: "",
+      other_insurance: "",
+      medical_insurance: "",
 
-  const handleLogout = () => {
-    localStorage.removeItem("user");
-    navigate("/");
-  };
+      attendance: ""
 
-  const handleChange = (e) => {
-    setForm({
-      ...form,
-      [e.target.name]: e.target.value
     });
-  };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  // HANDLE CHANGE
 
-    try {
-      await axios.post("http://127.0.0.1:5000/api/employees", form);
-      alert("Employee added");
-      navigate("/employees");
-    } catch (err) {
-      alert("Error adding employee");
-    }
-  };
+  const handleChange =
+    (e) => {
+
+      setFormData({
+
+        ...formData,
+
+        [e.target.name]:
+          e.target.value
+
+      });
+
+    };
+
+  // SUBMIT FORM
+
+  const handleSubmit =
+    async (e) => {
+
+      e.preventDefault();
+
+      try {
+
+        await axios.post(
+
+          "http://localhost:5000/api/employees",
+
+          formData
+
+        );
+
+        alert(
+          "Employee Added Successfully"
+        );
+
+        setFormData({
+
+          employee_id: "",
+          name: "",
+          department: "",
+          position: "",
+
+          basic_salary: "",
+          da: "",
+          hra: "",
+          gsli: "",
+          increment_amt: "",
+          deduction: "",
+          house_loan: "",
+          gpf_deduction: "",
+          other_insurance: "",
+          medical_insurance: "",
+
+          attendance: ""
+
+        });
+
+      } catch (error) {
+
+        console.log(error);
+
+        alert(
+          "Error adding employee"
+        );
+
+      }
+
+    };
 
   return (
-    <div className="d-flex">
 
-      {/* SIDEBAR */}
-      <div 
-        className="bg-dark text-white p-3"
+    <Layout>
+
+      <div
         style={{
-          width: "230px",
-          height: "100vh",
-          position: "fixed",
-          left: 0,
-          top: 0
+          width: "100%",
+          boxSizing: "border-box",
         }}
       >
-        <h4 className="mb-4">Payroll Management System</h4>
 
-        <ul className="nav flex-column">
+        {/* PAGE HEADER */}
 
-          <li>
-            <Link to="/dashboard"
-              className={`nav-link ${location.pathname === "/dashboard" ? "text-warning fw-bold" : "text-white"}`}>
-              Dashboard
-            </Link>
-          </li>
+        <div className="mb-4">
 
-          {(role === "admin" || role === "hr") && (
-            <li>
-              <Link to="/add"
-                className={`nav-link ${location.pathname === "/add" ? "text-warning fw-bold" : "text-white"}`}>
-                Add Employee
-              </Link>
-            </li>
-          )}
+          <h1
+            style={{
 
-          {(role === "admin" || role === "hr") && (
-            <li>
-              <Link to="/employees"
-                className={`nav-link ${location.pathname === "/employees" ? "text-warning fw-bold" : "text-white"}`}>
-                View Employees
-              </Link>
-            </li>
-          )}
+              fontSize: "38px",
 
-          {(role === "admin" || role === "finance") && (
-            <li>
-              <Link to="/ai"
-                className={`nav-link ${location.pathname === "/ai" ? "text-warning fw-bold" : "text-white"}`}>
-                Agentic AI
-              </Link>
-            </li>
-          )}
+              fontWeight: "600",
 
-        </ul>
-      </div>
+              color: "#111827",
 
-      {/* MAIN */}
-      <div className="w-100" style={{ marginLeft: "230px" }}>
+              marginBottom: "6px"
 
-        {/* TOPBAR */}
-        <div className="bg-light p-3 shadow-sm d-flex justify-content-between">
-          <h4>Add Employee</h4>
-          <button className="btn btn-danger" onClick={handleLogout}>Logout</button>
-        </div>
+            }}
+          >
 
-        {/* FORM */}
-        <div className="p-4">
+            Add Faculty
 
-          <div className="card p-4 shadow" style={{ maxWidth: "500px" }}>
+          </h1>
 
-            <form onSubmit={handleSubmit}>
+          <p
+            style={{
 
-              <input
-                type="text"
-                name="name"
-                placeholder="Name"
-                className="form-control mb-3"
-                onChange={handleChange}
-              />
+              color: "#64748b",
 
-              <input
-                type="text"
-                name="position"
-                placeholder="Position"
-                className="form-control mb-3"
-                onChange={handleChange}
-              />
+              fontSize: "16px",
 
-              <input
-                type="number"
-                name="salary"
-                placeholder="Salary"
-                className="form-control mb-3"
-                onChange={handleChange}
-              />
+              margin: 0
 
-              <input
-                type="number"
-                name="attendance"
-                placeholder="Attendance"
-                className="form-control mb-3"
-                onChange={handleChange}
-              />
+            }}
+          >
 
-              <button className="btn btn-primary w-100">
-                Add Employee
-              </button>
+            Add new employee and payroll details
 
-            </form>
-
-          </div>
+          </p>
 
         </div>
 
+        {/* FORM CARD */}
+
+        <div
+          className="card p-4"
+          style={{
+
+            border: "none",
+
+            borderRadius: "24px",
+
+            boxShadow:
+              "0 8px 24px rgba(15,23,42,0.05)"
+
+          }}
+        >
+
+          <form onSubmit={handleSubmit}>
+
+            <div className="row">
+
+              {/* EMPLOYEE ID */}
+
+              <div className="col-md-4 mb-4">
+
+                <label
+                  className="mb-2 fw-semibold"
+                >
+
+                  Employee ID
+
+                </label>
+
+                <input
+                  type="text"
+
+                  name="employee_id"
+
+                  value={formData.employee_id}
+
+                  onChange={handleChange}
+
+                  className="form-control"
+
+                  required
+
+                  style={{
+
+                    height: "55px",
+
+                    borderRadius: "14px"
+
+                  }}
+                />
+
+              </div>
+
+              {/* NAME */}
+
+              <div className="col-md-4 mb-4">
+
+                <label
+                  className="mb-2 fw-semibold"
+                >
+
+                  Name
+
+                </label>
+
+                <input
+                  type="text"
+
+                  name="name"
+
+                  value={formData.name}
+
+                  onChange={handleChange}
+
+                  className="form-control"
+
+                  required
+
+                  style={{
+
+                    height: "55px",
+
+                    borderRadius: "14px"
+
+                  }}
+                />
+
+              </div>
+
+              {/* DEPARTMENT */}
+
+              <div className="col-md-4 mb-4">
+
+                <label
+                  className="mb-2 fw-semibold"
+                >
+
+                  Department
+
+                </label>
+
+                <select
+                  name="department"
+
+                  value={formData.department}
+
+                  onChange={handleChange}
+
+                  className="form-control"
+
+                  required
+
+                  style={{
+
+                    height: "55px",
+
+                    borderRadius: "14px"
+
+                  }}
+                >
+
+                  <option value="">
+                    Select Department
+                  </option>
+
+                  <option value="CSE">
+                    CSE
+                  </option>
+
+                  <option value="ECE">
+                    ECE
+                  </option>
+
+                  <option value="EE">
+                    EE
+                  </option>
+
+                  <option value="Mechanical">
+                    Mechanical
+                  </option>
+
+                  <option value="Civil">
+                    Civil
+                  </option>
+
+                  <option value="Physics">
+                    Physics
+                  </option>
+
+                  <option value="Mathematics">
+                    Mathematics
+                  </option>
+
+                  <option value="FET">
+                    FET
+                  </option>
+
+                </select>
+
+              </div>
+
+              {/* POSITION */}
+
+              <div className="col-md-4 mb-4">
+
+                <label
+                  className="mb-2 fw-semibold"
+                >
+
+                  Designation
+
+                </label>
+
+                <input
+                  type="text"
+
+                  name="position"
+
+                  value={formData.position}
+
+                  onChange={handleChange}
+
+                  className="form-control"
+
+                  required
+
+                  style={{
+
+                    height: "55px",
+
+                    borderRadius: "14px"
+
+                  }}
+                />
+
+              </div>
+
+              {/* BASIC SALARY */}
+
+              <div className="col-md-4 mb-4">
+
+                <label
+                  className="mb-2 fw-semibold"
+                >
+
+                  Basic Salary
+
+                </label>
+
+                <input
+                  type="number"
+
+                  name="basic_salary"
+
+                  value={formData.basic_salary}
+
+                  onChange={handleChange}
+
+                  className="form-control"
+
+                  required
+
+                  style={{
+
+                    height: "55px",
+
+                    borderRadius: "14px"
+
+                  }}
+                />
+
+              </div>
+
+              {/* DA */}
+
+              <div className="col-md-4 mb-4">
+
+                <label
+                  className="mb-2 fw-semibold"
+                >
+
+                  DA
+
+                </label>
+
+                <input
+                  type="number"
+
+                  name="da"
+
+                  value={formData.da}
+
+                  onChange={handleChange}
+
+                  className="form-control"
+
+                  style={{
+
+                    height: "55px",
+
+                    borderRadius: "14px"
+
+                  }}
+                />
+
+              </div>
+
+              {/* HRA */}
+
+              <div className="col-md-4 mb-4">
+
+                <label
+                  className="mb-2 fw-semibold"
+                >
+
+                  HRA
+
+                </label>
+
+                <input
+                  type="number"
+
+                  name="hra"
+
+                  value={formData.hra}
+
+                  onChange={handleChange}
+
+                  className="form-control"
+
+                  style={{
+
+                    height: "55px",
+
+                    borderRadius: "14px"
+
+                  }}
+                />
+
+              </div>
+
+              {/* GSLI */}
+
+              <div className="col-md-4 mb-4">
+
+                <label
+                  className="mb-2 fw-semibold"
+                >
+
+                  GSLI
+
+                </label>
+
+                <input
+                  type="number"
+
+                  name="gsli"
+
+                  value={formData.gsli}
+
+                  onChange={handleChange}
+
+                  className="form-control"
+
+                  style={{
+
+                    height: "55px",
+
+                    borderRadius: "14px"
+
+                  }}
+                />
+
+              </div>
+
+              {/* INCREMENT */}
+
+              <div className="col-md-4 mb-4">
+
+                <label
+                  className="mb-2 fw-semibold"
+                >
+
+                  Increment
+
+                </label>
+
+                <input
+                  type="number"
+
+                  name="increment_amt"
+
+                  value={formData.increment_amt}
+
+                  onChange={handleChange}
+
+                  className="form-control"
+
+                  style={{
+
+                    height: "55px",
+
+                    borderRadius: "14px"
+
+                  }}
+                />
+
+              </div>
+
+              {/* DEDUCTION */}
+
+              <div className="col-md-4 mb-4">
+
+                <label
+                  className="mb-2 fw-semibold"
+                >
+
+                  Deduction
+
+                </label>
+
+                <input
+                  type="number"
+
+                  name="deduction"
+
+                  value={formData.deduction}
+
+                  onChange={handleChange}
+
+                  className="form-control"
+
+                  style={{
+
+                    height: "55px",
+
+                    borderRadius: "14px"
+
+                  }}
+                />
+
+              </div>
+
+              {/* HOUSE LOAN */}
+
+              <div className="col-md-4 mb-4">
+
+                <label
+                  className="mb-2 fw-semibold"
+                >
+
+                  House Loan
+
+                </label>
+
+                <input
+                  type="number"
+
+                  name="house_loan"
+
+                  value={formData.house_loan}
+
+                  onChange={handleChange}
+
+                  className="form-control"
+
+                  style={{
+
+                    height: "55px",
+
+                    borderRadius: "14px"
+
+                  }}
+                />
+
+              </div>
+
+              {/* GPF */}
+
+              <div className="col-md-4 mb-4">
+
+                <label
+                  className="mb-2 fw-semibold"
+                >
+
+                  GPF Deduction
+
+                </label>
+
+                <input
+                  type="number"
+
+                  name="gpf_deduction"
+
+                  value={formData.gpf_deduction}
+
+                  onChange={handleChange}
+
+                  className="form-control"
+
+                  style={{
+
+                    height: "55px",
+
+                    borderRadius: "14px"
+
+                  }}
+                />
+
+              </div>
+
+              {/* OTHER INSURANCE */}
+
+              <div className="col-md-4 mb-4">
+
+                <label
+                  className="mb-2 fw-semibold"
+                >
+
+                  Other Insurance
+
+                </label>
+
+                <input
+                  type="number"
+
+                  name="other_insurance"
+
+                  value={formData.other_insurance}
+
+                  onChange={handleChange}
+
+                  className="form-control"
+
+                  style={{
+
+                    height: "55px",
+
+                    borderRadius: "14px"
+
+                  }}
+                />
+
+              </div>
+
+              {/* MEDICAL INSURANCE */}
+
+              <div className="col-md-4 mb-4">
+
+                <label
+                  className="mb-2 fw-semibold"
+                >
+
+                  Medical Insurance
+
+                </label>
+
+                <input
+                  type="number"
+
+                  name="medical_insurance"
+
+                  value={formData.medical_insurance}
+
+                  onChange={handleChange}
+
+                  className="form-control"
+
+                  style={{
+
+                    height: "55px",
+
+                    borderRadius: "14px"
+
+                  }}
+                />
+
+              </div>
+
+              {/* ATTENDANCE */}
+
+              <div className="col-md-4 mb-4">
+
+                <label
+                  className="mb-2 fw-semibold"
+                >
+
+                  Attendance %
+
+                </label>
+
+                <input
+                  type="number"
+
+                  name="attendance"
+
+                  value={formData.attendance}
+
+                  onChange={handleChange}
+
+                  className="form-control"
+
+                  required
+
+                  style={{
+
+                    height: "55px",
+
+                    borderRadius: "14px"
+
+                  }}
+                />
+
+              </div>
+
+            </div>
+
+            {/* SUBMIT BUTTON */}
+
+            <button
+              type="submit"
+
+              style={{
+
+                border: "none",
+
+                background: "#2563eb",
+
+                color: "white",
+
+                padding: "12px 28px",
+
+                borderRadius: "14px",
+
+                fontWeight: "600",
+
+                marginTop: "10px"
+
+              }}
+            >
+
+              Add Employee
+
+            </button>
+
+          </form>
+
+        </div>
+
       </div>
 
-    </div>
+    </Layout>
+
   );
+
 }
 
-export default AddEmployee;
+export default AddFaculty;
